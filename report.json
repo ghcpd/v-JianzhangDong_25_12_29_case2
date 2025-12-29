@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_vulnerabilities": 1,
+    "critical": 1,
+    "high": 0,
+    "medium": 2,
+    "low": 6
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [4, 5, 6, 7, 8, 9, 10, 11],
+      "original": "def register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "import hashlib\n\ndef register_user(username: str, password: str):\n    if not username or not password:\n        return False\n    if username in users_db:\n        return False\n    users_db[username] = hashlib.sha256(password.encode()).hexdigest()\n    return True\n\ndef login_user(username: str, password: str):\n    if not username or not password:\n        return False\n    if username not in users_db:\n        return False\n    if users_db[username] != hashlib.sha256(password.encode()).hexdigest():\n        return False\n    return True",
+      "fix_explanation": "Added password hashing using SHA256 for security, and input validation to prevent empty usernames/passwords."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [3, 6],
+      "original": "def create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "def create_post(title: str, content: str, user_role: str) -> str:\n    if not title or not content:\n        return \"Invalid input\"\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts() -> list:\n    return posts",
+      "fix_explanation": "Added type hints for better code maintainability and input validation for title and content."
+    },
+    {
+      "id": 3,
+      "file": "app/user.py",
+      "line_numbers": [3],
+      "original": "users_db: Dict[str, str] = {}",
+      "updated": "from .storage import data_store\n\nusers_db = data_store[\"users\"]",
+      "fix_explanation": "Replaced global variable with centralized storage from storage module."
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [2],
+      "original": "posts = []",
+      "updated": "from .storage import data_store\n\nposts = data_store[\"posts\"]",
+      "fix_explanation": "Replaced global variable with centralized storage from storage module."
+    },
+    {
+      "id": 5,
+      "file": "app/utils.py",
+      "line_numbers": [1, 2, 3, 4, 5, 6, 7, 8],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "",
+      "fix_explanation": "Removed unused utility functions to eliminate dead code."
+    },
+    {
+      "id": 6,
+      "file": "app/main.py",
+      "line_numbers": [6],
+      "original": "        register_user(username, \"password123\")",
+      "updated": "        register_user(username, f\"pass{i}\")",
+      "fix_explanation": "Replaced hardcoded password with unique passwords for each user."
+    },
+    {
+      "id": 7,
+      "file": "app/main.py",
+      "line_numbers": [2, 3],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "from .user import register_user, login_user\nfrom .post import create_post, list_posts",
+      "fix_explanation": "Changed to relative imports for proper package structure."
+    },
+    {
+      "id": 8,
+      "file": "app/storage.py",
+      "line_numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "from typing import Dict, List, Any\n\ndata_store: Dict[str, Any] = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id: str, user_data: str):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_data: Dict[str, str]):\n    data_store[\"posts\"].append(post_data)",
+      "fix_explanation": "Added type hints and corrected save_post function to match usage."
+    },
+    {
+      "id": 9,
+      "file": "app/main.py",
+      "line_numbers": [7],
+      "original": "        login_user(username, \"password123\")",
+      "updated": "        login_user(username, f\"pass{i}\")",
+      "fix_explanation": "Updated login to use the same unique password as registration."
+    }
+  ]
+}
