@@ -1,0 +1,29 @@
+[2025-12-29T08:13:47.624220Z] environment=windows
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-7.4.0, pluggy-1.6.0
+rootdir: D:\projects\v-JianzhangDong_25_12_29_case2\oswe-mini-m23a1s255\v-JianzhangDong_25_12_29_case2
+plugins: cov-4.1.0
+collected 6 items
+
+tests\test_post.py ..                                                    [ 33%]
+tests\test_storage.py .                                                  [ 50%]
+tests\test_user.py ..                                                    [ 83%]
+tests\test_utils.py .                                                    [100%]
+
+============================== warnings summary ===============================
+tests/test_post.py::test_admin_can_create_post
+tests/test_post.py::test_non_admin_cannot_create_post
+tests/test_user.py::test_register_and_login
+tests/test_user.py::test_register_duplicate_raises
+  D:\projects\v-JianzhangDong_25_12_29_case2\oswe-mini-m23a1s255\v-JianzhangDong_25_12_29_case2\app\user.py:46: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    user = User(id=user_id, username=username, password_hash=hashed, role=role, created_at=datetime.utcnow().isoformat())
+
+tests/test_post.py::test_admin_can_create_post
+tests/test_storage.py::test_storage_save_and_list
+  D:\projects\v-JianzhangDong_25_12_29_case2\oswe-mini-m23a1s255\v-JianzhangDong_25_12_29_case2\app\storage.py:34: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    record.update({"id": post_id, "created_at": datetime.utcnow().isoformat()})
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 6 passed, 6 warnings in 1.06s ========================
+
+[2025-12-29T08:13:47.624220Z] TEST PASSED (exit_code=0)

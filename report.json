@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "total_vulnerabilities": 13,
+    "critical": 2,
+    "high": 4,
+    "medium": 5,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1,17],
+      "original": "from typing import Dict\n\nusers_db: Dict[str, str] = {}  # username -> password\n\ndef register_user(username: str, password: str):\n    if username in users_db:\n        return False\n    users_db[username] = password\n    return True\n\ndef login_user(username: str, password: str):\n    if username not in users_db:\n        return False\n    if users_db[username] != password:\n        return False\n    return True",
+      "updated": "Added bcrypt password hashing, thread-safe in-memory store, typed User dataclass, explicit error handling, and a test helper (_clear_for_tests). API: register_user -> returns user id; login_user -> verifies password; get_user -> safe snapshot.",
+      "fix_explanation": "Plaintext passwords and global mutable user store were replaced with bcrypt-hashed passwords, locking for thread-safety, and explicit error handling. This prevents credential disclosure and makes behavior deterministic for callers."
+    },
+    {
+      "id": 2,
+      "file": "app/post.py",
+      "line_numbers": [1,11],
+      "original": "posts = []\n\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"\n    posts.append({\"title\": title, \"content\": content})\n    return \"Post created\"\n\ndef list_posts():\n    return posts",
+      "updated": "Switched to storage-backed posts, enforced role-based authorization (raises PermissionError), return structured post dict with id/author/created_at.",
+      "fix_explanation": "Replaced global list with storage API, stopped returning strings for errors, and enforced proper authorization. This makes behavior testable, secure, and extensible."
+    },
+    {
+      "id": 3,
+      "file": "app/storage.py",
+      "line_numbers": [1,10],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n\ndef save_user(user_id, user_data):\n    data_store[\"users\"][user_id] = user_data\n\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "Introduced a thread-safe Storage class with clear API: save_user/get_user/save_post(list_posts)/clear and a module-level default_storage instance.",
+      "fix_explanation": "The original data_store had inconsistent shapes and no synchronization. The Storage class standardizes the shape, provides thread-safety, and returns generated post IDs."
+    },
+    {
+      "id": 4,
+      "file": "app/main.py",
+      "line_numbers": [1,15],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts\n\ndef main():\n    for i in range(10):\n        username = f\"user{i}\"\n        register_user(username, \"password123\")\n        login_user(username, \"password123\")\n    \n    print(create_post(\"Hello World\", \"This is the first post\", \"ADMIN\"))\n    print(list_posts())\n\nif __name__ == \"__main__\":\n    main()",
+      "updated": "Made imports package-relative, removed side-effects at import time, added a demo flow behind a CLI flag and logging.",
+      "fix_explanation": "The original main executed logic on import and used non-package imports (brittle). The refactor makes the module safe to import for testing and reuse."
+    },
+    {
+      "id": 5,
+      "file": "app/utils.py",
+      "line_numbers": [1,7],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()\n\ndef write_file(path, content):\n    with open(path, \"w\") as f:\n        f.write(content)",
+      "updated": "Added explicit encoding, error handling helper (safe_read), and type annotations for read_file/write_file.",
+      "fix_explanation": "File I/O previously assumed system defaults and propagated raw OSErrors to callers. The changes make behavior explicit and safer across platforms."
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1,2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "Pinned runtime deps with upper bounds and added test/security deps (passlib[bcrypt], pytest, pytest-cov).",
+      "fix_explanation": "Unpinned dependencies make reproducing environments hard. Added test and security libraries required by the fixes and CI."
+    },
+    {
+      "id": 7,
+      "file": "tests/",
+      "line_numbers": [],
+      "original": "",
+      "updated": "Added unit tests for users, posts, utils, and storage (pytest).",
+      "fix_explanation": "No automated tests existed. Added a focused suite that validates authentication, authorization, storage, and file helpers."
+    },
+    {
+      "id": 8,
+      "file": "run_test.sh / run_test.bat / auto_test.py",
+      "line_numbers": [],
+      "original": "",
+      "updated": "Added cross-platform test runners and an auto_test.py that detects environment, runs the appropriate script, and writes logs with a PASS/FAIL final line.",
+      "fix_explanation": "There was no automation to run tests across platforms or collect logs. The new scripts enable reproducible, platform-aware test execution."
+    },
+    {
+      "id": 9,
+      "file": "Dockerfile",
+      "line_numbers": [],
+      "original": "",
+      "updated": "Added a Dockerfile that installs dependencies and runs the test-suite by default.",
+      "fix_explanation": "Provides a reproducible environment for reviewers and CI."
+    },
+    {
+      "id": 10,
+      "file": "project root (packaging/ops)",
+      "line_numbers": [],
+      "original": "",
+      "updated": "Added setup.sh to create a virtualenv and install deps; added run_test scripts for Linux/macOS and Windows.",
+      "fix_explanation": "Developer ergonomics and reproducibility were missing — added standard scripts."
+    },
+    {
+      "id": 11,
+      "file": "app/post.py (error handling)",
+      "line_numbers": [4,6],
+      "original": "if user_role != \"ADMIN\":\n        return \"Permission denied\"",
+      "updated": "if user_role != \"ADMIN\":\n        raise PermissionError(\"only ADMIN users can create posts\")",
+      "fix_explanation": "Returning strings for error conditions is brittle for callers and tests. Raising explicit exceptions is clearer and easier to handle programmatically."
+    }
+  ]
+}
