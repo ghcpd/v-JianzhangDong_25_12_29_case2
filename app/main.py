@@ -1,15 +1,26 @@
 # main.py
-from user import register_user, login_user
-from post import create_post, list_posts
+"""Simple demo runner for the app package."""
+from __future__ import annotations
 
-def main():
-    for i in range(10):
+from app.user import register_user, login_user
+from app.post import create_post, list_posts
+
+
+def main() -> None:
+    # create demo admin
+    register_user("admin", "admin-pass")
+    assert login_user("admin", "admin-pass")
+
+    # create several users and an admin post
+    for i in range(3):
         username = f"user{i}"
         register_user(username, "password123")
-        login_user(username, "password123")
-    
-    print(create_post("Hello World", "This is the first post", "ADMIN"))
+        assert login_user(username, "password123")
+
+    post = create_post("Hello World", "This is the first post", author="admin", user_role="ADMIN")
+    print(post)
     print(list_posts())
+
 
 if __name__ == "__main__":
     main()

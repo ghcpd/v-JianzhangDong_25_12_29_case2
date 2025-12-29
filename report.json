@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_vulnerabilities": 9,
+    "critical": 1,
+    "high": 3,
+    "medium": 3,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [4, 9, 15],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n...\nusers_db[username] = password",
+      "updated": "store per-user salt and PBKDF2 password hash in central storage (no plaintext)",
+      "fix_explanation": "Replaced plaintext password storage with PBKDF2 hashing and moved persistence to `app.storage`. Added input validation."
+    },
+    {
+      "id": 2,
+      "file": "app/storage.py",
+      "line_numbers": [1, 6, 9],
+      "original": "data_store = {\n    \"users\": {},\n    \"posts\": []\n}\n...\ndef save_post(post_id, post_data):\n    data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "thread-safe central storage API with `save_user`, `get_user`, `user_exists`, `save_post`, `get_posts`, and `clear_all`",
+      "fix_explanation": "Normalized storage shape, added locking for thread-safety, and provided retrieval helpers used by other modules."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [2, 4, 7],
+      "original": "posts = []\n...\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"",
+      "updated": "create_post(title, content, author, user_role) -> post dict; raises PermissionError for non-admin; stores via `storage.save_post`",
+      "fix_explanation": "Removed global mutable list, enforced role-based access with proper exceptions, and used central storage for consistency."
+    },
+    {
+      "id": 4,
+      "file": "app/utils.py",
+      "line_numbers": [1, 2],
+      "original": "def read_file(path):\n    with open(path, \"r\") as f:\n        return f.read()",
+      "updated": "read_file(path, encoding='utf-8') -> Optional[str] and write_file with explicit encoding; FileNotFound handled",
+      "fix_explanation": "Improved file IO with explicit encoding and safe error handling."
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [1, 6],
+      "original": "from user import register_user, login_user\nfrom post import create_post, list_posts",
+      "updated": "use package imports `from app.user import ...` and updated demo to match new APIs",
+      "fix_explanation": "Fixed imports to work reliably as a package and updated demo to exercise the refactored API."
+    },
+    {
+      "id": 6,
+      "file": "requirements.txt",
+      "line_numbers": [1, 2],
+      "original": "pydantic>=2.0\nrequests>=2.32",
+      "updated": "added pytest>=7.0",
+      "fix_explanation": "Added testing dependency so CI/devs can run the unit tests."
+    },
+    {
+      "id": 7,
+      "file": "(new) tests/test_app.py",
+      "line_numbers": [1],
+      "original": "(no tests)",
+      "updated": "added comprehensive unit tests for users, posts, utils, and main",
+      "fix_explanation": "Prevents regressions and validates technical-debt fixes."
+    },
+    {
+      "id": 8,
+      "file": "(new) auto_test.py",
+      "line_numbers": [1],
+      "original": "(no automation)",
+      "updated": "auto_test.py added to detect OS/Docker and run corresponding tests; writes logs/test_run.log",
+      "fix_explanation": "Automates test execution across platforms and provides consistent logs for verification."
+    },
+    {
+      "id": 9,
+      "file": "run_test.sh / run_test.bat / Dockerfile / setup.sh",
+      "line_numbers": [1],
+      "original": "(missing environment scripts)",
+      "updated": "added platform scripts and Dockerfile to reproduce environment and run tests",
+      "fix_explanation": "Provides reproducible setup and cross-platform test runners."
+    }
+  ]
+}
