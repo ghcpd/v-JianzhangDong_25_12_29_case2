@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 1,
+    "high": 1,
+    "medium": 2,
+    "low": 3
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [1,4,7,11],
+      "original": "users_db: Dict[str, str] = {}  # username -> password\n... users_db[username] = password",
+      "updated": "users_db stores hashed passwords with salt using PBKDF2. Functions _hash_password and _verify_password added.",
+      "fix_explanation": "Storing plaintext passwords is insecure. Replaced with PBKDF2-HMAC-SHA256 hashing with per-user salt and secure comparison to prevent credentials leakage and reduce risk on data compromise."
+    },
+    {
+      "id": 2,
+      "file": "app/main.py",
+      "line_numbers": [6,7,10,11],
+      "original": "register_user(username, \"password123\")\nlogin_user(username, \"password123\")\nprint(create_post(...))\nprint(list_posts())",
+      "updated": "Use environment variable DEFAULT_TEST_PASSWORD (fallback allowed) and logging instead of print to avoid leaking secrets and use structured logs.",
+      "fix_explanation": "Hard-coded credentials and printing sensitive info risk leakage. Replaced with environment-aware password usage and logging."
+    },
+    {
+      "id": 3,
+      "file": "app/post.py",
+      "line_numbers": [1,3,4,5],
+      "original": "posts = []\ndef create_post(title, content, user_role):\n    if user_role != \"ADMIN\":\n        return \"Permission denied\"",
+      "updated": "Introduce Post dataclass, typed _posts list, structured responses and validation of title/content.",
+      "fix_explanation": "Global mutable lists and unstructured responses make the API brittle and error-prone. Added dataclass, validation and structured responses."
+    },
+    {
+      "id": 4,
+      "file": "app/storage.py",
+      "line_numbers": [1,3,6],
+      "original": "data_store = { 'users': {}, 'posts': [] }\ndef save_user(user_id, user_data): ...\ndef save_post(post_id, post_data): data_store['posts'].append({post_id: post_data})",
+      "updated": "Add validation and consistent post storage format (dict with id key), and logging.",
+      "fix_explanation": "Storage had inconsistent post representations and lacked validation and logging. Standardized storage format and added checks."
+    },
+    {
+      "id": 5,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,5,6],
+      "original": "def read_file(path): with open(path, \"r\") as f: return f.read()\ndef write_file(path, content): with open(path, \"w\") as f: f.write(content)",
+      "updated": "Add optional encoding, exception handling and logging, returning None or False on failure.",
+      "fix_explanation": "File IO lacked robust error handling and explicit encodings, which can cause silent failures and encoding issues."
+    },
+    {
+      "id": 6,
+      "file": "tests/",
+      "line_numbers": [],
+      "original": "No tests present",
+      "updated": "Added pytest tests for user, post, and utils modules.",
+      "fix_explanation": "Lack of tests increases risk of regressions and reduces maintainability. Added unit tests that verify the important behavior."
+    },
+    {
+      "id": 7,
+      "file": "repo scripts",
+      "line_numbers": [],
+      "original": "No automated test/run scripts",
+      "updated": "Added run_test.sh, run_test.bat, setup.sh, Dockerfile, and auto_test.py to automate environment setup and test execution.",
+      "fix_explanation": "No automation for tests or environment made CI/CD and local testing harder. Added cross-platform scripts and an auto_test runner that logs results."
+    }
+  ]
+}
