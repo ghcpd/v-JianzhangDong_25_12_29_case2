@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_vulnerabilities": 8,
+    "critical": 3,
+    "high": 3,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/user.py",
+      "line_numbers": [5],
+      "original": "users_db[username] = password",
+      "updated": "import hashlib; users_db[username] = hashlib.sha256(password.encode()).hexdigest()",
+      "fix_explanation": "CRITICAL: Passwords stored in plaintext. Passwords must be hashed for security. Using SHA-256 hashing to protect user credentials.",
+      "severity": "critical"
+    },
+    {
+      "id": 2,
+      "file": "app/user.py",
+      "line_numbers": [10],
+      "original": "if users_db[username] != password:",
+      "updated": "if users_db[username] != hashlib.sha256(password.encode()).hexdigest():",
+      "fix_explanation": "CRITICAL: Password comparison against plaintext. Must hash the incoming password before comparing with stored hash.",
+      "severity": "critical"
+    },
+    {
+      "id": 3,
+      "file": "app/main.py",
+      "line_numbers": [5],
+      "original": "register_user(username, \"password123\")",
+      "updated": "Use environment variables or secure credential management",
+      "fix_explanation": "CRITICAL: Hardcoded passwords in source code. Use environment variables or secure credential managers instead.",
+      "severity": "critical"
+    },
+    {
+      "id": 4,
+      "file": "app/post.py",
+      "line_numbers": [1],
+      "original": "posts = []",
+      "updated": "Store in database module or add proper in-memory management",
+      "fix_explanation": "HIGH: Global mutable state. Posts stored in module-level variable that's not thread-safe and will be lost on restart. Should use proper storage.",
+      "severity": "high"
+    },
+    {
+      "id": 5,
+      "file": "app/storage.py",
+      "line_numbers": [1, 8],
+      "original": "data_store = {...}; data_store[\"posts\"].append({post_id: post_data})",
+      "updated": "Add proper list structure for posts",
+      "fix_explanation": "HIGH: Inconsistent data structure. data_store[\"posts\"] is a list but append() is adding dictionaries with post_id as key. Should be posts[post_id] = post_data or list of post objects.",
+      "severity": "high"
+    },
+    {
+      "id": 6,
+      "file": "app/post.py",
+      "line_numbers": [4],
+      "original": "if user_role != \"ADMIN\":",
+      "updated": "Validate user session/token instead of role parameter",
+      "fix_explanation": "HIGH: Role-based access control bypassed via parameter. User can simply pass 'ADMIN' as role parameter. Should validate actual user session and permissions.",
+      "severity": "high"
+    },
+    {
+      "id": 7,
+      "file": "app/utils.py",
+      "line_numbers": [1, 4],
+      "original": "No error handling in read_file/write_file",
+      "updated": "Add try-except blocks for file operations",
+      "fix_explanation": "MEDIUM: No exception handling for file operations. Missing file or permission errors will crash the application. Add proper error handling.",
+      "severity": "medium"
+    },
+    {
+      "id": 8,
+      "file": "app/main.py",
+      "line_numbers": [1],
+      "original": "from user import register_user, login_user",
+      "updated": "Use absolute imports: from app.user import register_user, login_user",
+      "fix_explanation": "MEDIUM: Relative imports used. Should use absolute imports for better maintainability and to avoid import issues.",
+      "severity": "medium"
+    }
+  ]
+}

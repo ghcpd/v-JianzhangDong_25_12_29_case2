@@ -1,0 +1,58 @@
+[2025-12-29 16:38:46] ============================================================
+[2025-12-29 16:38:46] Starting automated test execution
+[2025-12-29 16:38:46] System: Windows 11
+[2025-12-29 16:38:46] ============================================================
+[2025-12-29 16:38:46] Detected environment type: windows
+[2025-12-29 16:38:46] Detected environment: Windows
+[2025-12-29 16:38:46] Setting up environment...
+[2025-12-29 16:38:46] Creating virtual environment...
+[2025-12-29 16:38:56] Installing dependencies...
+[2025-12-29 16:39:18] Running tests with run_test.bat...
+[2025-12-29 16:39:21] Test output:
+Running tests on Windows...
+Running pytest...
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.0.2, pluggy-1.6.0 -- D:\projects\v-JianzhangDong_25_12_29_case2\Claude-haiku-4.5\v-JianzhangDong_25_12_29_case2\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\projects\v-JianzhangDong_25_12_29_case2\Claude-haiku-4.5\v-JianzhangDong_25_12_29_case2
+configfile: pytest.ini
+collecting ... collected 31 items
+
+app/test_post.py::TestPostCreation::test_create_post_admin PASSED        [  3%]
+app/test_post.py::TestPostCreation::test_create_post_non_admin PASSED    [  6%]
+app/test_post.py::TestPostCreation::test_post_contains_user_id PASSED    [  9%]
+app/test_post.py::TestPostCreation::test_post_has_unique_id PASSED       [ 12%]
+app/test_post.py::TestPostListing::test_list_empty_posts PASSED          [ 16%]
+app/test_post.py::TestPostListing::test_list_multiple_posts PASSED       [ 19%]
+app/test_post.py::TestAccessControl::test_boolean_admin_flag PASSED      [ 22%]
+app/test_post.py::TestAccessControl::test_cannot_bypass_with_string PASSED [ 25%]
+app/test_storage.py::TestUserStorage::test_save_user PASSED              [ 29%]
+app/test_storage.py::TestUserStorage::test_get_user PASSED               [ 32%]
+app/test_storage.py::TestUserStorage::test_get_nonexistent_user PASSED   [ 35%]
+app/test_storage.py::TestUserStorage::test_update_user PASSED            [ 38%]
+app/test_storage.py::TestPostStorage::test_save_post PASSED              [ 41%]
+app/test_storage.py::TestPostStorage::test_get_post PASSED               [ 45%]
+app/test_storage.py::TestPostStorage::test_get_nonexistent_post PASSED   [ 48%]
+app/test_storage.py::TestPostStorage::test_post_dict_structure PASSED    [ 51%]
+app/test_user.py::TestPasswordHashing::test_hash_password_not_plaintext PASSED [ 54%]
+app/test_user.py::TestPasswordHashing::test_different_passwords_different_hashes PASSED [ 58%]
+app/test_user.py::TestUserRegistration::test_register_new_user PASSED    [ 61%]
+app/test_user.py::TestUserRegistration::test_register_duplicate_user PASSED [ 64%]
+app/test_user.py::TestUserRegistration::test_password_stored_hashed PASSED [ 67%]
+app/test_user.py::TestUserLogin::test_login_success PASSED               [ 70%]
+app/test_user.py::TestUserLogin::test_login_wrong_password PASSED        [ 74%]
+app/test_user.py::TestUserLogin::test_login_nonexistent_user PASSED      [ 77%]
+app/test_utils.py::TestReadFile::test_read_existing_file PASSED          [ 80%]
+app/test_utils.py::TestReadFile::test_read_nonexistent_file PASSED       [ 83%]
+app/test_utils.py::TestReadFile::test_read_empty_file PASSED             [ 87%]
+app/test_utils.py::TestWriteFile::test_write_new_file PASSED             [ 90%]
+app/test_utils.py::TestWriteFile::test_write_overwrites_existing PASSED  [ 93%]
+app/test_utils.py::TestWriteFile::test_write_creates_directories PASSED  [ 96%]
+app/test_utils.py::TestWriteFile::test_write_handles_permission_error PASSED [100%]
+
+============================= 31 passed in 0.12s ==============================
+Tests completed successfully!
+
+[2025-12-29 16:39:21] ============================================================
+[2025-12-29 16:39:21] TEST PASSED
+[2025-12-29 16:39:21] ============================================================
