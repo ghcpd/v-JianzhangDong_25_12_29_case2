@@ -1,12 +1,13 @@
 # main.py
-from user import register_user, login_user
-from post import create_post, list_posts
+from .user import register_user, login_user
+from .post import create_post, list_posts
 
 def main():
     for i in range(10):
         username = f"user{i}"
-        register_user(username, "password123")
-        login_user(username, "password123")
+        password = f"pass{i}"
+        register_user(username, password)
+        login_user(username, password)
     
     print(create_post("Hello World", "This is the first post", "ADMIN"))
     print(list_posts())

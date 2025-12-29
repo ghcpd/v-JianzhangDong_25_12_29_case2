@@ -1,0 +1,16 @@
+2025-12-29T16:36:36.187375
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.0.2, pluggy-1.6.0 -- D:\python\python.exe
+cachedir: .pytest_cache
+rootdir: D:\projects\v-JianzhangDong_25_12_29_case2\grok-fast\v-JianzhangDong_25_12_29_case2
+plugins: cov-4.1.0
+collecting ... collected 4 items
+
+app/test_post.py::test_create_post PASSED                                [ 25%]
+app/test_post.py::test_list_posts PASSED                                 [ 50%]
+app/test_user.py::test_register_user PASSED                              [ 75%]
+app/test_user.py::test_login_user PASSED                                 [100%]
+
+============================== 4 passed in 0.07s ==============================
+
+TEST PASSED
